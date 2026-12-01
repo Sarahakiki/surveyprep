@@ -41,3 +41,21 @@ test_that("weight diagnostics match the Kish formula", {
   expect_equal(d2$design_effect, 2 * (0.25 + 2.25) / 4)
   expect_error(weight_diagnostics(c(1, -1)), "positive")
 })
+
+test_that("bad base weights give clear errors", {
+  d <- sim_survey
+  d$bw <- 1
+  d$bw[1] <- NA
+  expect_error(rake_weights(d, example_margins, base_weight = "bw"), "positive")
+  d$bw[1] <- 0
+  expect_error(rake_weights(d, example_margins, base_weight = "bw"), "positive")
+  expect_error(rake_weights(d, example_margins, base_weight = "bw_typo"), "not found")
+})
+
+test_that("valid base weights are used as the starting point", {
+  d <- sim_survey
+  d$bw <- 2
+  same <- rake_weights(d, example_margins, base_weight = "bw", trim = NULL)
+  plain <- rake_weights(sim_survey, example_margins, trim = NULL)
+  expect_equal(same$weight, plain$weight, tolerance = 1e-6)
+})
