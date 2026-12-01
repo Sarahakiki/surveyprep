@@ -26,6 +26,14 @@
 rake_weights <- function(data, margins, base_weight = NULL,
                          trim = c(0.3, 3), max_iter = 50) {
   validate_margins(data, margins)
+  if (!is.null(base_weight)) {
+    check_cols(data, base_weight)
+    bw <- data[[base_weight]]
+    if (!is.numeric(bw) || anyNA(bw) || any(bw <= 0)) {
+      stop("`base_weight` must be positive numbers with no missing values.",
+           call. = FALSE)
+    }
+  }
   n <- nrow(data)
   data$.w0 <- if (is.null(base_weight)) rep(1, n) else data[[base_weight]]
 
